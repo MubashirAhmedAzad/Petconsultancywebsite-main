@@ -5,18 +5,33 @@ import { Footer } from "./components/Footer";
 import { PageTransition } from "./components/PageTransition";
 import { PawPrintEffect } from "./components/PawPrintEffect";
 import { HomePage } from "./pages/HomePage";
-import { AboutPage } from "./pages/AboutPage";
-import { ServicesPage } from "./pages/ServicesPage";
-import { PetsPage } from "./pages/PetsPage";
-import { PetDetailPage } from "./pages/PetDetailPage";
-import { BookingPage } from "./pages/BookingPage";
-import { TestimonialsPage } from "./pages/TestimonialsPage";
-import { ContactPage } from "./pages/ContactPage";
 import { Toaster } from "./components/ui/sonner";
 import { ArrowUp, MessageCircle, Phone } from "lucide-react";
 import { motion } from "motion/react";
 import { Button } from "./components/ui/button";
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+
+const AboutPage = lazy(() => import("./pages/AboutPage").then(({ AboutPage }) => ({ default: AboutPage })));
+const ServicesPage = lazy(() => import("./pages/ServicesPage").then(({ ServicesPage }) => ({ default: ServicesPage })));
+const PetsPage = lazy(() => import("./pages/PetsPage").then(({ PetsPage }) => ({ default: PetsPage })));
+const PetDetailPage = lazy(() => import("./pages/PetDetailPage").then(({ PetDetailPage }) => ({ default: PetDetailPage })));
+const BookingPage = lazy(() => import("./pages/BookingPage").then(({ BookingPage }) => ({ default: BookingPage })));
+const TestimonialsPage = lazy(() => import("./pages/TestimonialsPage").then(({ TestimonialsPage }) => ({ default: TestimonialsPage })));
+const ContactPage = lazy(() => import("./pages/ContactPage").then(({ ContactPage }) => ({ default: ContactPage })));
+
+function DeferredPage({ children }: { children: ReactNode }) {
+  return (
+    <PageTransition>
+      <Suspense fallback={
+        <p role="status" className="container mx-auto px-4 py-28 text-muted-foreground">
+          Loading page...
+        </p>
+      }>
+        {children}
+      </Suspense>
+    </PageTransition>
+  );
+}
 
 function ScrollToTop() {
   const location = useLocation();
@@ -76,57 +91,57 @@ function AppContent() {
             <Route
               path="/about"
               element={
-                <PageTransition>
+                <DeferredPage>
                   <AboutPage />
-                </PageTransition>
+                </DeferredPage>
               }
             />
             <Route
               path="/services"
               element={
-                <PageTransition>
+                <DeferredPage>
                   <ServicesPage />
-                </PageTransition>
+                </DeferredPage>
               }
             />
             <Route
               path="/pets"
               element={
-                <PageTransition>
+                <DeferredPage>
                   <PetsPage />
-                </PageTransition>
+                </DeferredPage>
               }
             />
             <Route
               path="/pets/:id"
               element={
-                <PageTransition>
+                <DeferredPage>
                   <PetDetailPage />
-                </PageTransition>
+                </DeferredPage>
               }
             />
             <Route
               path="/booking"
               element={
-                <PageTransition>
+                <DeferredPage>
                   <BookingPage />
-                </PageTransition>
+                </DeferredPage>
               }
             />
             <Route
               path="/testimonials"
               element={
-                <PageTransition>
+                <DeferredPage>
                   <TestimonialsPage />
-                </PageTransition>
+                </DeferredPage>
               }
             />
             <Route
               path="/contact"
               element={
-                <PageTransition>
+                <DeferredPage>
                   <ContactPage />
-                </PageTransition>
+                </DeferredPage>
               }
             />
             <Route path="*" element={<Navigate to="/" />} />
